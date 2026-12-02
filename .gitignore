@@ -1,0 +1,29 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+# Virtual environment
+env/
+venv/
+ENV/
+venv/
+env/
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+*.egg
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+# OS-specific files
+DS_Store
+Thumbs.db
+# IDE-specific files
+idea/
+vscode/
+# Tkinter-specific cache or temporary files (if any)
+*.tcl
+*.tk
