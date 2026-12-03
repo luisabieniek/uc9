@@ -1,9 +1,13 @@
 """Modelo do domínio da loja em objetos."""
+from regras.regras import QuantidadeInvalida
+
 
 class Produto:
     def __init__(self, nome, quantidade):
-        # TODO: nome precisa ser texto não vazio (ValueError).
-        # TODO: quantidade precisa ser int positivo; bool não conta (QuantidadeInvalida).
+        if not nome:
+            raise ValueError("Nome não pode ser vazio.")
+        if isinstance(quantidade, bool) or not isinstance(quantidade, int) or quantidade < 1:
+            raise QuantidadeInvalida("Quantidade deve ser int positivo.")
         self.nome = nome
         self._quantidade = quantidade
 
@@ -12,10 +16,10 @@ class Produto:
         return self._quantidade
 
     def retirar(self, quantidade):
-        # TODO: validar a retirada; recusar acima do disponível SEM alterar o estado;
-        #       subtrair e devolver o restante.
-        return None
+        if isinstance(quantidade, bool) or not isinstance(quantidade, int) or quantidade < 1 or quantidade > self._quantidade:
+            raise QuantidadeInvalida("Retirada inválida.")
+        self._quantidade -= quantidade
+        return self._quantidade
 
     def __repr__(self):
-        # TODO: devolver algo como Produto('Camiseta', 3).
-        return super().__repr__()
+        return f"Produto('{self.nome}', {self._quantidade})"
