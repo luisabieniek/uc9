@@ -22,7 +22,7 @@ class TestBanco(unittest.TestCase):
     def contar_itens(self):
         con = sqlite3.connect(self.caminho)
         try:
-            return con.execute('SELECT count(*) FROM item').fetchone()[0]
+            return con.execute('SELECT count(*) FROM Produto').fetchone()[0]
         finally:
             con.close()
 
@@ -37,7 +37,7 @@ class TestBanco(unittest.TestCase):
     def test_bloco_grava_quando_termina_bem(self):
         antes = self.contar_itens()
         with conexao_banco(self.caminho) as con:
-            con.execute("INSERT INTO item (kit_id, nome, quantidade) VALUES (1, 'Mouse', 2)")
+            con.execute("INSERT INTO Produto (id_loja, nome, quantidade, preco, descricao) VALUES (1, 'Mouse', 2, 50.00, 'Mouse sem fio')")
         self.assertEqual(self.contar_itens(), antes + 1)
 
     # Complete: abrir recusa um banco que não existe e não cria o arquivo.
