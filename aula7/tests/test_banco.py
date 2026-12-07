@@ -13,7 +13,7 @@ class TestBanco(unittest.TestCase):
     def setUp(self):
         pasta = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.addCleanup(pasta.cleanup)
-        self.caminho = Path(pasta.name, 'kits.db')
+        self.caminho = Path(pasta.name, 'loja.db')
         con = sqlite3.connect(self.caminho)
         for script in ('esquema.sql', 'dados.sql'):
             con.executescript((RAIZ / 'sql' / script).read_text(encoding='utf-8'))
@@ -27,7 +27,7 @@ class TestBanco(unittest.TestCase):
             con.close()
 
     def test_caminho_padrao_fica_na_raiz_do_projeto(self):
-        self.assertEqual(caminho_banco(), RAIZ / 'kits.db')
+        self.assertEqual(caminho_banco(), RAIZ / 'loja.db')
 
     def test_abrir_liga_as_chaves_estrangeiras(self):
         con = abrir(self.caminho)

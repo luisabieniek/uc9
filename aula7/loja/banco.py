@@ -4,7 +4,7 @@ from pathlib import Path
 
 
 def caminho_banco():
-    return Path(__file__).parent.parent / "kits.db"
+    return Path(__file__).parent.parent / "loja.db"
 
 
 def abrir(caminho):
