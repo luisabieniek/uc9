@@ -13,7 +13,7 @@ CREATE TABLE Produto (
     id_loja INT NOT NULL,
     nome VARCHAR(100) NOT NULL,
     quantidade INT NOT NULL CHECK (quantidade >= 0),
-    preco DECIMAL(10, 12) NOT NULL,
+    preco DECIMAL(10, 2) NOT NULL,
     descricao VARCHAR(255) NOT NULL,
     FOREIGN KEY (id_loja) REFERENCES Loja(id)
 );

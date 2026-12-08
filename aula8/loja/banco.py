@@ -7,20 +7,35 @@ import mysql.connector
 
 
 def caminho_config():
-    # Devolva o banco.ini da raiz do projeto, calculado a partir deste arquivo (como na A07).
-    ...
+    return Path(__file__).parent.parent / "banco.ini"
 
 
 def ler_config(secao='mysql', caminho=None):
-    # Recuse com FileNotFoundError um banco.ini que não existe, dizendo como criar.
-    # Leia o arquivo com configparser e devolva um dicionário com
-    # host, port (inteiro), user, password e database da seção pedida.
-    ...
+    caminho = caminho or caminho_config()
+    if not Path(caminho).exists():
+        raise FileNotFoundError(
+            f"Arquivo '{caminho}' não encontrado. "
+            "Crie um banco.ini com [mysql] host, port, user, password e database."
+        )
+    config = configparser.ConfigParser()
+    config.read(caminho)
+    return {
+        "host":     config[secao]["host"],
+        "port":     int(config[secao]["port"]),
+        "user":     config[secao]["user"],
+        "password": config[secao]["password"],
+        "database": config[secao]["database"],
+    }
 
 
 @contextmanager
 def conexao_banco(config=None):
-    # Conecte com a configuração recebida ou com ler_config().
-    # Terminou bem: grave. Deu erro: desfaça e deixe o erro seguir.
-    # Em qualquer caso, feche a conexão.
-    ...
+    conexao = mysql.connector.connect(**(config or ler_config()))
+    try:
+        yield conexao
+        conexao.commit()
+    except Exception:
+        conexao.rollback()
+        raise
+    finally:
+        conexao.close()
