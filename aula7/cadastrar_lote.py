@@ -4,8 +4,8 @@ import sqlite3
 from loja.banco import conexao_banco, caminho_banco
 
 LOTE = [
-   (2, "camiseta dos Simpsonz", 3, 50.90, "Camiseta algodao"),
-   (1, "calca do Agostinho",    2, 150.90, "Calca jeans"),
+   (2, "camista", 3, 50.90, "Camiseta algodao"),
+   (1, "calca baggy",    2, 150.90, "Calca jeans"),
 ]
 
 try:
