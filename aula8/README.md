@@ -11,6 +11,11 @@ Subir o container:
 ```bash
 docker run -d --name mysql-uc9 -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=uc9 -p 3306:3306 mysql:8.0
 ```
+cd aula8
+'''
+docker ps
+'''
+docker exec -it mysql-uc9 mysql -u root -p
 
 Criar as tabelas:
 ```bash

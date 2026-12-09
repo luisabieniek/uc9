@@ -4,7 +4,7 @@ Uso: python buscar.py ID_LOJA TRECHO
 """
 import sys
 
-from loja.banco import conexao_banco, caminho_config
+from loja.banco import conexao_banco
 from loja.repositorio import buscar_produtos
 
 id_loja, trecho = sys.argv[1], sys.argv[2]
