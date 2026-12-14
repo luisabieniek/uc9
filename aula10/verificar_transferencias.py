@@ -4,7 +4,7 @@ import threading
 from loja.banco import conexao_banco, em_transacao
 from loja.repositorio import transferir
 
-CABO_LOJA_1, CABO_LOJA_2 = 1, 2
+CABO_LOJA_1, CABO_LOJA_2 = 1, 3
 VEZES = 5
 
 
@@ -21,7 +21,7 @@ def main(tentativas=3):
         cur = con.cursor()
         cur.execute("UPDATE Produto SET quantidade = 10 WHERE id_produto IN (%s, %s)", (CABO_LOJA_1, CABO_LOJA_2))
 
-    soma_antes = consultar("SELECT SUM(quantidade) FROM Produto WHERE id_produto IN (1, 2)")
+    soma_antes = consultar(f"SELECT SUM(quantidade) FROM Produto WHERE id_produto IN ({CABO_LOJA_1}, {CABO_LOJA_2})")
     mov_antes  = consultar("SELECT COUNT(*) FROM movimentacao")
     print(f"Cabos antes: {soma_antes}")
 
@@ -50,7 +50,7 @@ def main(tentativas=3):
     t2.join()
 
     # 3. Resultados
-    soma_depois = consultar("SELECT SUM(quantidade) FROM Produto WHERE id_produto IN (1, 2)")
+    soma_depois = consultar(f"SELECT SUM(quantidade) FROM Produto WHERE id_produto IN ({CABO_LOJA_1}, {CABO_LOJA_2})")
     mov_novas   = consultar("SELECT COUNT(*) FROM movimentacao") - mov_antes
 
     print(f"Transferências feitas: {len(feitas)}")
