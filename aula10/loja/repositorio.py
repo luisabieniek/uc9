@@ -1,5 +1,3 @@
-# Acrescente ao fim do seu kits/repositorio.py da A09.
-
 """Repositório de lojas e produtos."""
 
 import mysql.connector

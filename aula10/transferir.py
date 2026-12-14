@@ -1,47 +1,39 @@
-"""Script herdado: transfere unidades de um item para outro kit e anota no histórico.
+"""Transfere unidades de um produto para outra loja e anota no histórico.
 
-Uso: python transferir.py ITEM_ID KIT_DESTINO QUANTIDADE
-Relatos do suporte:
-- transferir 1 Cabo do item 1 para o kit 9, que não existe, mostrou Falhou, mas o kit 1 ficou com um Cabo a menos;
-- duas pessoas trocando Cabos entre os kits 1 e 2 ao mesmo tempo: algumas transferências mostraram Falhou
-  com Deadlock found, e a contagem de Cabos não fechou no fim do dia.
+Uso: python transferir.py ITEM_ID LOJA_DESTINO QUANTIDADE
+
+Defeitos encontrados no script legado:
+- Defeito 1 (rollback ausente): o except capturava o erro de FK (loja inexistente) e imprimia
+  'Falhou', mas o conexao_banco já havia feito commit do retirar() antes do erro — o produto
+  de origem perdia unidades sem o destino receber nada.
+  Evidência: transferir.py 1 9 1 mostrou 'Falhou: 1452 FK constraint' e item 1 ficou com 2 (era 3).
+
+- Defeito 2 (deadlock não retentado): o except só capturava mysql.connector.Error e imprimia
+  'Falhou', sem retentar. Com raise no lugar do print, o erro subia sem rollback garantido e
+  sem nova tentativa — a contagem de Cabos não fechava no fim do dia.
+  Evidência: com raise, traceback IntegrityError 1452 sem rollback; com deadlock, contagem
+  de Cabos divergia após execuções concorrentes.
 """
 import sys
 
-import mysql.connector
-
-from kits.banco import conexao_banco
-from kits.repositorio import retirar
-
-
-def transferir(con, item_id, kit_destino, quantidade):
-    cur = con.cursor()
-    retirar(con, item_id, quantidade)
-    cur.execute('CREATE TABLE IF NOT EXISTS movimentacao ('
-                'id INT AUTO_INCREMENT PRIMARY KEY, origem_id INT NOT NULL, destino_id INT NOT NULL, '
-                'quantidade INT NOT NULL, momento TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP)')
-    cur.execute('SELECT nome FROM item WHERE id = %s', (item_id,))
-    nome = cur.fetchall()[0][0]
-    cur.execute('UPDATE item SET quantidade = quantidade + %s WHERE kit_id = %s AND nome = %s',
-                (quantidade, kit_destino, nome))
-    if cur.rowcount == 0:
-        cur.execute('INSERT INTO item (kit_id, nome, quantidade) VALUES (%s, %s, %s)',
-                    (kit_destino, nome, quantidade))
-        destino_id = cur.lastrowid
-    else:
-        cur.execute('SELECT id FROM item WHERE kit_id = %s AND nome = %s', (kit_destino, nome))
-        destino_id = cur.fetchall()[0][0]
-    cur.execute('INSERT INTO movimentacao (origem_id, destino_id, quantidade) VALUES (%s, %s, %s)',
-                (item_id, destino_id, quantidade))
+from loja.banco import em_transacao
+from loja.repositorio import transferir
 
 
 def main(argumentos):
-    with conexao_banco() as con:
-        try:
-            transferir(con, int(argumentos[0]), int(argumentos[1]), int(argumentos[2]))
-            print('Transferido.')
-        except mysql.connector.Error as erro:
-            print('Falhou:', erro)
+    try:
+        item_id      = int(argumentos[0])
+        loja_destino = int(argumentos[1])
+        quantidade   = int(argumentos[2])
+    except (IndexError, ValueError):
+        print("Uso: python transferir.py ITEM_ID LOJA_DESTINO QUANTIDADE")
+        return
+
+    try:
+        destino_id = em_transacao(lambda con: transferir(con, item_id, loja_destino, quantidade))
+        print(f"Transferido para o produto {destino_id}.")
+    except (LookupError, ValueError) as erro:
+        print("Recusado:", erro)
 
 
 if __name__ == '__main__':

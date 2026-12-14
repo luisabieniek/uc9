@@ -1,4 +1,3 @@
-# Acrescente ao fim do seu kits/banco.py da A08 (mysql.connector e conexao_banco já estão lá).
 
 """Conexão com o MySQL dos kits: lê banco.ini, grava ou desfaz e fecha."""
 import configparser
