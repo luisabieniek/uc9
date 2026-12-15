@@ -27,3 +27,5 @@ vscode/
 # Tkinter-specific cache or temporary files (if any)
 *.tcl
 *.tk
+# Credenciais
+banco.ini

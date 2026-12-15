@@ -1,39 +1,43 @@
-import tkinter as tk
-from tkinter import ttk
+import customtkinter as ctk
 
-janela = tk.Tk()
-janela.title('Acervo das filiais')
-janela.geometry('640x400')
+ctk.set_appearance_mode('dark')
+janela = ctk.CTk()
+janela.title('Empréstimo')
+janela.geometry('440x300')
+janela.grid_columnconfigure(1, weight=1)
 
-FILIAIS = {'Centro': [('Guia de Redes', 2), ('Atlas', 1)], 'Norte': [('Guia de Redes', 1)]}
+ctk.CTkLabel(janela, text='Título').grid(row=0, column=0, padx=12, pady=(16, 6), sticky='w')
+titulo = ctk.CTkEntry(janela, placeholder_text='Ex.: Atlas')
+titulo.grid(row=0, column=1, padx=12, pady=(16, 6), sticky='ew')
 
-janela.grid_columnconfigure(0, weight=1)
+ctk.CTkLabel(janela, text='Exemplares').grid(row=1, column=0, padx=12, pady=6, sticky='w')
+quantos = ctk.CTkEntry(janela, placeholder_text='Ex.: 2')
+quantos.grid(row=1, column=1, padx=12, pady=6, sticky='ew')
 
-topo = ttk.Frame(janela)
-topo.grid(row=0, column=0, columnspan=2, sticky='ew', padx=12, pady=12)
-ttk.Label(topo, text='Filial').grid(row=0, column=0, padx=(12, 8), pady=10)
-filial = ttk.Combobox(topo, values=list(FILIAIS), state='readonly')
-filial.grid(row=0, column=1, pady=10)
-filial.set('Centro')
+resposta = ctk.CTkLabel(janela, text='', anchor='w')
+resposta.grid(row=3, column=0, columnspan=2, padx=12, pady=12, sticky='ew')
 
-lista = ttk.Treeview(janela, columns=('titulo', 'exemplares'), show='headings')
-lista.heading('titulo', text='Título')
-lista.heading('exemplares', text='Exemplares')
-lista.grid(row=1, column=0, sticky='nsew', padx=12, pady=(0, 12))
-janela.grid_rowconfigure(1, weight=1)
 
-for titulo, exemplares in FILIAIS['Centro']:
-    lista.insert('', 'end', values=(titulo, exemplares))
+def emprestar():
+    try:
+        exemplares = int(quantos.get())
+    except ValueError:
+        resposta.configure(text=f'{quantos.get()!r} não é um número inteiro', text_color='#c62828')
+        quantos.focus_set()
+        return
+    resposta.configure(text=f'Pedido: {exemplares} × {titulo.get()}', text_color=('gray10', '#DCE4EE'))
 
-lado = ttk.Frame(janela)
-lado.grid(row=1, column=1, sticky='ns', padx=(0, 12), pady=(0, 12))
-ttk.Label(lado, text='Título').grid(row=0, column=0, sticky='w', padx=12, pady=(12, 0))
-ttk.Entry(lado).grid(row=1, column=0, padx=12, pady=(0, 12))
-ttk.Button(lado, text='Emprestar', state='disabled').grid(row=2, column=0, padx=12)
 
-rodape = ttk.Label(janela, text='2 títulos · 3 exemplares', anchor='w')
-rodape.grid(row=2, column=0, columnspan=2, sticky='ew', padx=16, pady=(0, 10))
+botao = ctk.CTkButton(janela, text='Emprestar', command=emprestar)
+botao.grid(row=2, column=1, padx=12, pady=6, sticky='e')
 
-ttk.Label(janela, text='Aviso').grid(row=3, column=0, columnspan=2)
+titulo.bind('<Return>', lambda _: emprestar())
+quantos.bind('<Return>', lambda _: emprestar())
+
+atalhos = ctk.CTkFrame(janela, fg_color='transparent')
+atalhos.grid(row=4, column=0, columnspan=2, padx=12, sticky='w')
+for coluna, filial in enumerate(('Centro', 'Norte')):
+    ctk.CTkButton(atalhos, text=filial, width=90,
+                  command=lambda filial=filial: resposta.configure(text=f'Filial: {filial}')).grid(row=0, column=coluna, padx=(0, 8))
 
 janela.mainloop()
